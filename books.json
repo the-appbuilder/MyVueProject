@@ -1,0 +1,26 @@
+[
+  {
+    "title": "The Pleasure of Drowning",
+    "author": "Jean Bürlesk",
+    "year": 2020,
+    "Genre": "Fiction"
+  },
+  {
+    "title": "Nowhere Girl",
+    "author": "Ruth Dugdall",
+    "year": 2015,
+    "Genre": "Thriller"
+  },
+  {
+    "title": "Mysterious Island",
+    "author": "Jules Verne",
+    "year": 1874,
+    "Genre": "Adventure Fiction"
+  },
+  {
+    "title": "The Passions of the Soul",
+    "author": "René Descartes",
+    "year": 1649,
+    "Genre": "Philosophy" 
+  }
+]

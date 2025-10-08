@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Book Manager (static)</title>
+  <style>
+    body {
+      font-family: Aptos, sans-serif;
+      margin: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    .books-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    .books-table th, .books-table td {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+    .books-table th {
+      background-color: #f4f4f4;
+      text-align: left;
+    }
+    .flex-form .form-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .flex-form label {
+      width: 110px;
+      flex: 0 0 110px;
+      text-align: right;
+      padding-right: 8px;
+    }
+
+    .flex-form input,
+    .flex-form select,
+    .flex-form textarea {
+      flex: 1 1 auto;
+      min-width: 160px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>{{ message }}</h1>
+
+<table class="books-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Year</th>
+            <th>Genre</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="!books.length">
+            <td colspan="4" style="text-align:center;color:darkred">{{ loadError || 'No books loaded.' }}</td>
+          </tr>
+          <tr v-for="book in books" :key="book.title">
+            <td>{{ book.title }}</td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.year }}</td>
+            <td>{{ book.genre }}</td>
+          </tr>
+        </tbody>
+</table>
+    <div class="form-section flex-form">
+<h2>Update Book details (by exact title)</h2>
+<div class="form-row">
+  <label for="searchTitle">Existing title:</label>
+  <input id="searchTitle" v-model="edit.searchTitle" placeholder="please enter exact title">
+</div>
+<div class="form-row">
+  <label for="title">New title:</label>
+  <input id="title" v-model="edit.title" placeholder="New title">
+</div>
+<div class="form-row">
+  <label for="author">New author:</label>
+  <input id="author" v-model="edit.author" placeholder="New author">
+</div>
+<div class="form-row">
+  <label for="year">New year:</label>
+  <input id="year" v-model="edit.year" placeholder="New year">
+</div>
+<div class="form-row">
+  <label for="genre">New genre:</label>
+  <input id="genre" v-model="edit.genre" placeholder="New genre">
+</div>
+<div class="form-row" style="margin-top:8px">
+  <label></label>
+  <div>
+    <button @click="editBook" type="button">Save Changes</button>
+    <button @click="deleteBook" type="button" style="margin-left:8px">Delete Book</button>
+  </div>
+</div>
+<div class="error" style="color:darkred;margin-top:8px">{{ editError }}</div>
+</div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+      Vue.createApp({
+        data(){
+          return{
+            message: 'List of Books:',
+            books: [
+              { "title": "The Pleasure of Drowning", "author": "Jean Bürlesk", "year": 2020, "genre": "Fiction" },
+              { "title": "Nowhere Girl", "author": "Ruth Dugdall", "year": 2015, "genre": "Thriller" },
+              { "title": "Mysterious Island", "author": "Jules Verne", "year": 1874, "genre": "Adventure Fiction" },
+              { "title": "The Passions of the Soul", "author": "René Descartes", "year": 1649, "genre": "Philosophy" }
+            ],
+            edit: { searchTitle: '', title: '', author: '', year: '', genre: '' },
+            editError: '',
+            loadError: ''
+          }
+        },
+        methods:{
+          clearError(){ this.editError = ''; },
+          resetEdit(){ this.edit = { searchTitle: '', title: '', author: '', year: '', genre: '' }; },
+          findBookIndexByTitle(title){
+            const t = (title || '').trim().toLowerCase();
+            return this.books.findIndex(b => ((b.title||'').toLowerCase() === t));
+          },
+          validateNewFields(){
+            const title = (this.edit.title || '').toString().trim();
+            const author = (this.edit.author || '').toString().trim();
+            const genre = (this.edit.genre || '').toString().trim();
+            const yr = (this.edit.year || '').toString().trim();
+            if(!title || !author || !genre || !yr) return { ok: false, msg: 'All fields required' };
+            const year = Number(yr);
+            if(!Number.isInteger(year) || year <= 0) return { ok: false, msg: 'Year must be positive integer' };
+            return { ok: true, year };
+          },
+
+          async editBook(){
+            this.clearError();
+            const original = (this.edit.searchTitle || '').toString().trim();
+            if(!original){ this.editError = 'Provide existing title'; return }
+            const idx = this.findBookIndexByTitle(original);
+            if(idx === -1){ this.editError = 'Not found'; return }
+            const v = this.validateNewFields();
+            if(!v.ok){ this.editError = v.msg; return }
+
+            try{
+              const payload = {
+                title: (this.edit.title || '').toString().trim(),
+                author: (this.edit.author || '').toString().trim(),
+                year: v.year,
+                genre: (this.edit.genre || '').toString().trim()
+              };
+              // since this is static file, operate in-memory only
+              this.books.splice(idx, 1, payload);
+              this.resetEdit();
+            }catch(e){
+              console.error(e);
+              this.editError = 'Update failed';
+            }
+          },
+
+          async deleteBook(){
+            this.clearError();
+            const original = (this.edit.searchTitle || '').toString().trim();
+            if(!original){ this.editError = 'Provide existing title'; return }
+            const idx = this.findBookIndexByTitle(original);
+            if(idx === -1){ this.editError = 'Not found'; return }
+            try{
+              this.books.splice(idx, 1);
+              this.resetEdit();
+            }catch(e){
+              console.error(e);
+              this.editError = 'Delete failed';
+            }
+          }
+        }
+      }).mount('#app');
+    </script>
+    <footer>
+
+        <p>&copy; 2025 Igor's Book Manager. All rights reserved.</p>
+        <p>Contact me at <a href="mailto:info@igorsbookmanager.free">info@igorsbookmanager.free</a></p>
+
+    </footer>
+</body>
+</html>
